@@ -925,6 +925,13 @@ void Host::DestroyAuxiliaryRenderWindow(AuxiliaryRenderWindowHandle handle, s32*
 
 void Host::FrameDoneOnVideoThread(GPUBackend* gpu_backend, u32 frame_number)
 {
+  // Presenting would normally unbind VRAM, but there's no swap chain. Do it here so render passes are split the same.
+  if (g_gpu_device)
+  {
+    g_gpu_device->SetRenderTargets(nullptr, 0, nullptr);
+    gpu_backend->RestoreDeviceContext();
+  }
+
   using namespace RegTestHost;
 
   if (s_locals.frame_dump_interval == 0 || (frame_number % s_locals.frame_dump_interval) != 0 ||
